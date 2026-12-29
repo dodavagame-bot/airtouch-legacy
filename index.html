@@ -6,7 +6,7 @@
 <title>AirTouch Legacy — Any screen. Touch by hand.</title>
 <meta name="description" content="Turn any TV or second monitor into a touch screen using camera hand tracking.">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
 a{color:#fff}.wrap{max-width:1400px;margin:auto;padding:28px clamp(18px,4vw,56px) 70px}
 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:18px;letter-spacing:.18em;font-size:13px}
 .logo{font-weight:800}.logo span,.red{color:#e10600}nav{display:flex;gap:26px}nav a{text-decoration:none;color:#bbb}
@@ -16,7 +16,9 @@ h1{font-size:clamp(52px,9vw,128px);line-height:.92;margin:56px 0 18px;letter-spa
 button{font:inherit;cursor:pointer}.primary{background:#e10600;color:#fff;border:1px solid #e10600;padding:17px 28px;font-weight:800;letter-spacing:.06em}
 .ghost{background:#000;color:#fff;border:1px solid #777;padding:17px 28px;font-weight:700}.ghost:hover,.primary:hover{border-color:#fff}
 .status{border:1px solid #333;padding:15px 18px;color:#ddd}.status b{color:#fff}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e10600;margin-right:10px}
-.privacy{color:#999;line-height:1.55;max-width:920px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:42px 0}
+.privacy{color:#999;line-height:1.55;max-width:920px}
+.gestures{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0 6px}.gesture{border:1px solid #333;padding:22px;background:#080808}.gesture .num{font-size:44px;font-weight:800;color:#e10600;line-height:1}.gesture h3{font-size:24px;margin:14px 0 6px;letter-spacing:.04em}.gesture p{color:#aaa;margin:0;line-height:1.5;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:42px 0}
 .panel{min-height:230px;text-align:left;background:#080808;color:#fff;border:1px solid #333;padding:28px;transition:.15s}
 .panel svg{width:44px;height:44px;stroke:#fff;fill:none;stroke-width:1.6}.panel h2{font-size:36px;margin:38px 0 8px}.panel p{color:#aaa;font-size:17px;line-height:1.45;margin:0}
 .panel:hover,.panel.hover{border-color:#fff;background:#151515}.panel.active{border-color:#e10600;box-shadow:inset 0 0 0 1px #e10600}.panel.active svg{stroke:#e10600}
@@ -25,10 +27,11 @@ section{border-top:1px solid #333;padding:52px 0}section h2{font-size:clamp(36px
 .diagram{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin:34px 0}.node{border:1px solid #555;padding:24px 14px;text-align:center;font-weight:800;min-height:96px;display:grid;place-items:center}.node small{display:block;color:#999;font-weight:400;margin-top:7px}.arrow{color:#e10600;font-size:32px}
 .stream{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.stream input{flex:1;min-width:280px;background:#0a0a0a;border:1px solid #555;color:#fff;padding:16px;font-size:17px}
 #preview{position:fixed;right:18px;bottom:18px;width:260px;background:#000;border:1px solid #555;z-index:40}#preview .bar{padding:9px 12px;font-size:12px;letter-spacing:.14em;display:flex;justify-content:space-between}#preview video,#preview img{width:100%;height:165px;object-fit:cover;display:block;background:#111}#preview video{transform:scaleX(-1)}#espImg{display:none!important}#preview.esp #espImg{display:block!important}#preview.esp video{display:none}
-#cursor{position:fixed;left:50%;top:50%;width:42px;height:42px;border:3px solid #fff;border-radius:50%;pointer-events:none;z-index:99;transform:translate(-50%,-50%);transition:width .12s,height .12s,border-color .12s}#cursor:after{content:"";position:absolute;inset:15px;background:#e10600;border-radius:50%}#cursor.pinch{width:28px;height:28px;border-color:#e10600}
+#cursor{position:fixed;left:50%;top:50%;width:42px;height:42px;border:3px solid #fff;border-radius:50%;pointer-events:none;z-index:99;transform:translate(-50%,-50%);transition:width .12s,height .12s,border-color .12s,border-radius .12s}#cursor:after{content:"";position:absolute;inset:15px;background:#e10600;border-radius:50%}#cursor.pinch{width:28px;height:28px;border-color:#e10600}
+#cursor.scroll{width:48px;height:64px;border-color:#e10600;border-radius:14px;background:rgba(0,0,0,.65)}#cursor.scroll:after{content:"↕";inset:0;background:none;border-radius:0;color:#fff;font-size:38px;font-weight:800;line-height:58px;text-align:center}
 footer{color:#777;border-top:1px solid #333;padding-top:24px;line-height:1.6}
-@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg);text-align:center}nav{display:none}#preview{width:190px}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.panel{min-height:190px}}
+@media(max-width:900px){.grid,.gestures{grid-template-columns:1fr 1fr}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg);text-align:center}nav{display:none}#preview{width:190px}}
+@media(max-width:560px){.grid,.gestures{grid-template-columns:1fr}.panel{min-height:190px}}
 </style>
 </head>
 <body>
@@ -37,13 +40,18 @@ footer{color:#777;border-top:1px solid #333;padding-top:24px;line-height:1.6}
 <header><div class="logo">AIRTOUCH <span>LEGACY</span></div><nav><a href="#surface">Control surface</a><a href="#esp32">ESP32-CAM</a><a href="#setup">Setup</a></nav><div id="headClock">--:--</div></header>
 <main>
 <h1>Any screen.<br>Touch <em>by hand.</em></h1>
-<p class="lede">AirTouch Legacy turns a TV or second monitor into a touch surface. A camera tracks your index finger to move the cursor. Pinch thumb and index finger to click. Open your hand to release.</p>
+<p class="lede">AirTouch Legacy turns a TV or second monitor into a touch surface. One finger moves the cursor. Pinch to click. Two fingers scroll.</p>
 <div class="controls">
 <button class="primary" id="startBtn">START CAMERA</button>
 <button class="ghost" id="fullBtn">FULLSCREEN FOR TV</button>
 <div class="status" role="status"><span class="dot"></span><b id="trackingStatus">No hand</b> &nbsp;·&nbsp; <span id="actionStatus">Mouse and touch fallback ready. Start the camera when you are ready.</span></div>
 </div>
 <p class="privacy"><strong>Privacy, plainly:</strong> camera video stays local in this browser. It is never uploaded by AirTouch Legacy. Your browser asks for permission before the camera starts.</p>
+<div class="gestures" aria-label="Gesture guide">
+<div class="gesture"><div class="num">1</div><h3>1 FINGER — MOVE</h3><p>Point with your index finger. The cursor follows your fingertip.</p></div>
+<div class="gesture"><div class="num">◎</div><h3>PINCH — CLICK</h3><p>Touch thumb and index finger together to click. Hold to drag, open your hand to release.</p></div>
+<div class="gesture"><div class="num">2</div><h3>2 FINGERS — SCROLL</h3><p>Hold index and middle fingers up together, ring and pinky folded. Move your hand down to scroll down, up to scroll up.</p></div>
+</div>
 <div class="grid" id="surface" aria-label="AirTouch control surface">
 <button class="panel" data-name="Media"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28"/><path d="M21 18l12 6-12 6z"/></svg><h2>Media</h2><p>Play, pause and browse from across the room.</p></button>
 <button class="panel" data-name="Lights"><svg viewBox="0 0 48 48"><circle cx="24" cy="20" r="11"/><path d="M19 36h10M20 42h8"/></svg><h2>Lights</h2><p>Room lighting control surface.</p></button>
@@ -52,7 +60,7 @@ footer{color:#777;border-top:1px solid #333;padding-top:24px;line-height:1.6}
 <button class="panel" data-name="Settings"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="7"/><path d="M24 5v8M24 35v8M5 24h8M35 24h8M11 11l6 6M31 31l6 6M37 11l-6 6M17 31l-6 6"/></svg><h2>Settings</h2><p>Tracking sensitivity and display options.</p></button>
 <button class="panel" data-name="Clock"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 13v12l8 5"/></svg><h2 id="clockTime">--:--:--</h2><p id="clockDate">Live clock</p></button>
 </div>
-<section id="setup"><h2>Second-monitor setup</h2><p>Move this window to the TV or second monitor, press <strong>FULLSCREEN FOR TV</strong>, then press <strong>START CAMERA</strong> and allow camera access. Stand where the camera can see one hand. Move your index finger to aim, pinch to click, hold the pinch to drag, and open your hand to release.</p></section>
+<section id="setup"><h2>Second-monitor setup</h2><p>Move this window to the TV or second monitor, press <strong>FULLSCREEN FOR TV</strong>, then press <strong>START CAMERA</strong> and allow camera access. Stand where the camera can see one hand. One finger moves, pinch clicks, and two fingers held up scroll: move your hand down to scroll down and up to scroll up.</p></section>
 <section id="esp32"><h2>ESP32-CAM path</h2><p>The hardware roadmap replaces the laptop webcam with a small ESP32-CAM or phone camera placed by the TV.</p>
 <div class="diagram"><div class="node">ESP32-CAM<small>Camera module</small></div><div class="arrow">→</div><div class="node">WI-FI STREAM<small>MJPEG over local network</small></div><div class="arrow">→</div><div class="node">AIRTOUCH<small>Hand tracking in browser</small></div><div class="arrow">→</div><div class="node">TV / MONITOR<small>Fullscreen touch surface</small></div></div>
 <p><strong>Parts:</strong> ESP32-CAM board, OV2640 camera, 5V USB power supply, micro-USB / FTDI programmer for flashing, small tripod or mount, and a TV or second monitor.</p>
@@ -66,7 +74,7 @@ footer{color:#777;border-top:1px solid #333;padding-top:24px;line-height:1.6}
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
 <script>
 const $=id=>document.getElementById(id),cursor=$('cursor'),video=$('video');
-let tx=innerWidth/2,ty=innerHeight/2,cx=tx,cy=ty,pinching=false,hovered=null;
+let tx=innerWidth/2,ty=innerHeight/2,cx=tx,cy=ty,pinching=false,hovered=null,scrolling=false,lastScrollY=null,scrollVel=0;
 function tickClock(){const d=new Date();$('clockTime').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});$('headClock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('clockDate').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 tickClock();setInterval(tickClock,500);
 function setStatus(a,b){if(a)$('trackingStatus').textContent=a;if(b)$('actionStatus').textContent=b}
@@ -79,13 +87,24 @@ addEventListener('touchmove',e=>{const t=e.touches[0];if(t){tx=t.clientX;ty=t.cl
 $('fullBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();setStatus(null,document.fullscreenElement?'Fullscreen on. This is the TV / second-monitor mode.':'Fullscreen off.')}catch(e){setStatus(null,'Fullscreen was blocked by the browser: '+e.message)}};
 $('streamBtn').onclick=()=>{const u=$('streamUrl').value.trim();if(!u){$('streamStatus').textContent='Enter an ESP32-CAM stream URL first, for example http://192.168.1.50:81/stream';return}$('espImg').src=u;$('preview').classList.add('esp');$('streamStatus').textContent='Loading ESP32-CAM stream into the preview: '+u+' . Hand tracking still runs on the webcam feed unless browser canvas access to this stream is available.'};
 $('espImg').onerror=()=>{$('streamStatus').textContent='The ESP32-CAM stream did not load. Check the IP address, port 81, Wi-Fi network, and mixed-content rules for http streams on an https page.'};
-function onResults(res){const hand=res.multiHandLandmarks&&res.multiHandLandmarks[0];if(!hand){setStatus('No hand','Camera is on. Show one hand to the camera.');pinching=false;cursor.classList.remove('pinch');return}
-const index=hand[8],thumb=hand[4];tx=(1-index.x)*innerWidth;ty=index.y*innerHeight;
-const dist=Math.hypot(index.x-thumb.x,index.y-thumb.y);
-if(!pinching&&dist<.045){pinching=true;cursor.classList.add('pinch');setStatus('Pinch click','Pinch detected. Hold to drag; open your hand to release.');if(hovered){if(hovered.classList.contains('panel'))activate(hovered,'pinch');else hovered.click()}}
-else if(pinching&&dist>.085){pinching=false;cursor.classList.remove('pinch');setStatus('Tracking','Released. Index finger moves the cursor; pinch to click.')}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function isExtended(hand,tip,pip){const wrist=hand[0];return hand[tip].y<hand[pip].y-.015&&dist(hand[tip],wrist)>dist(hand[pip],wrist)*1.12}
+function isFolded(hand,tip,pip){const wrist=hand[0];return hand[tip].y>hand[pip].y-.03||dist(hand[tip],wrist)<dist(hand[pip],wrist)*1.08}
+function isTwoFingerScroll(hand){return isExtended(hand,8,6)&&isExtended(hand,12,10)&&isFolded(hand,16,14)&&isFolded(hand,20,18)&&dist(hand[8],hand[12])<.14}
+function endScroll(){scrolling=false;lastScrollY=null;scrollVel=0;cursor.classList.remove('scroll')}
+function onResults(res){const hand=res.multiHandLandmarks&&res.multiHandLandmarks[0];if(!hand){setStatus('No hand','Camera is on. Show one hand to the camera.');pinching=false;cursor.classList.remove('pinch');endScroll();return}
+const index=hand[8],thumb=hand[4],middle=hand[12];tx=(1-index.x)*innerWidth;ty=index.y*innerHeight;
+if(isTwoFingerScroll(hand)){
+const midY=(index.y+middle.y)/2;
+if(!scrolling||lastScrollY===null){scrolling=true;lastScrollY=midY;scrollVel=0}
+else{const dy=midY-lastScrollY;lastScrollY=midY;const target=Math.abs(dy)<.0025?0:dy*innerHeight*2.4;scrollVel+=(target-scrollVel)*.45;if(Math.abs(scrollVel)>.4)window.scrollBy({top:scrollVel,left:0,behavior:'instant'})}
+pinching=false;cursor.classList.remove('pinch');cursor.classList.add('scroll');setStatus('SCROLL — move hand up/down','Two fingers up: move hand down to scroll down, up to scroll up. Pinch click is off while scrolling.');return}
+if(scrolling)endScroll();
+const pinchDist=dist(index,thumb);
+if(!pinching&&pinchDist<.045){pinching=true;cursor.classList.add('pinch');setStatus('Pinch click','Pinch detected. Hold to drag; open your hand to release.');if(hovered){if(hovered.classList.contains('panel'))activate(hovered,'pinch');else hovered.click()}}
+else if(pinching&&pinchDist>.085){pinching=false;cursor.classList.remove('pinch');setStatus('Tracking','Released. One finger moves, pinch clicks, two fingers scroll.')}
 else if(pinching){setStatus('Pinch click','Pinch held — drag state. Open your hand to release.')}
-else setStatus('Tracking','Index finger moves the cursor; pinch thumb and index finger to click.')}
+else setStatus('Tracking','One finger moves the cursor. Pinch to click. Two fingers up to scroll.')}
 $('startBtn').onclick=async()=>{
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus('No hand','Camera API is not available in this browser. Mouse and touch fallback still works.');return}
 try{setStatus('No hand','Waiting for camera permission. Click Allow in the browser prompt.');const stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;await video.play();$('preview').classList.remove('esp');
@@ -93,7 +112,7 @@ if(typeof Hands==='undefined'){setStatus('No hand','Camera is on, but MediaPipe 
 const hands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f});hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});hands.onResults(onResults);
 if(typeof Camera!=='undefined'){const cam=new Camera(video,{onFrame:async()=>{await hands.send({image:video})},width:1280,height:720});await cam.start()}
 else{const send=async()=>{await hands.send({image:video});requestAnimationFrame(send)};send()}
-setStatus('No hand','Camera is on and hand tracking is running locally. Show one hand.')
+setStatus('No hand','Camera is on and hand tracking is running locally. One finger moves, pinch clicks, two fingers scroll.')
 }catch(e){setStatus('No hand','Camera permission was not granted or no camera was found: '+e.message+' Mouse and touch fallback still works.')}
 };
 </script>
