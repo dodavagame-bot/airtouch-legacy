@@ -6,17 +6,22 @@ Turn any TV or second monitor into a touch screen using camera hand tracking, wi
 
 ## What it is
 
-AirTouch Legacy is a real working web app. A camera tracks your index fingertip and moves a large on-screen cursor smoothly. Pinching your thumb and index finger together clicks the panel or button under the cursor. Holding the pinch is a drag state. Opening your hand releases.
+AirTouch Legacy is a real working web app. A camera tracks your hand and turns gestures into touch input on a TV or second monitor.
 
-The control surface includes Media, Lights, Camera, Files, Settings, and a live Clock panel. Panels highlight when the cursor hovers over them and activate on a pinch click, with a status line showing: No hand / Tracking / Pinch click.
+## Gestures
+
+- **1 finger — move:** point with your index finger; the large cursor follows your fingertip smoothly.
+- **Pinch — click:** touch thumb and index finger together to click the panel or button under the cursor. Hold the pinch to drag. Open your hand to release.
+- **2 fingers — scroll:** hold index and middle fingers up together with ring and pinky folded. The status shows "SCROLL — move hand up/down" and the cursor becomes a double-arrow. Move your hand down to scroll down and up to scroll up. Scroll speed follows how fast you move, with a small dead zone so holding still does not drift. Pinch click is disabled while two-finger scroll is active, so the gestures do not fight.
+
+The control surface includes Media, Lights, Camera, Files, Settings, and a live Clock panel. Panels highlight when the cursor hovers over them and activate on a pinch click, with a status line showing: No hand / Tracking / Pinch click / SCROLL — move hand up/down.
 
 ## How to use
 
-1. Open the live demo.
+1. Open the live demo (refresh the page if you had it open before an update).
 2. Press **START CAMERA** and click **Allow** in the browser camera prompt.
 3. Show one hand to the camera.
-4. Move your index finger to aim the cursor.
-5. Pinch thumb and index finger to click. Hold the pinch to drag. Open your hand to release.
+4. One finger moves, pinch clicks, two fingers scroll.
 
 Mouse and touch work as a fallback at all times. If the MediaPipe CDN cannot load, the app shows a clear error and the fallback still works.
 
@@ -25,7 +30,7 @@ Mouse and touch work as a fallback at all times. If the MediaPipe CDN cannot loa
 1. Connect the TV or second monitor.
 2. Drag the browser window onto that screen.
 3. Press **FULLSCREEN FOR TV**.
-4. Press **START CAMERA**, allow access, and use hand gestures from in front of the screen.
+4. Press **START CAMERA**, allow access, and use hand gestures from in front of the screen. Two-finger scroll works in fullscreen too.
 
 ## Privacy
 
@@ -60,4 +65,4 @@ Honest current status: hand tracking runs on the webcam feed in the browser. The
 
 ## AI disclosure
 
-AI built the initial version in the browser at Nemour's request. No Hackatime time is claimed for this initial version. Nemour will edit, learn from, and extend the project in VS Code.
+AI built the initial version in the browser at Nemour's request, and AI added the two-finger scroll update at Nemour's request. No Hackatime time is claimed for these versions. Nemour will edit, learn from, and extend the project in VS Code.
